@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ग्राम पंचायत 4 ARW A — नागरिक सेवा ऐप</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-dark: #172554;
+      --accent: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --success: #15803d;
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .app-title h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.2px; }
+    .app-title p { margin: 3px 0 0; font-size: 12px; color: #fde68a; }
+    .action-pills { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .pill-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-install { background: #f59e0b; color: #111827; display: none; }
+    .btn-notif { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+    .btn-notif.enabled { background: #16a34a; border-color: #16a34a; }
+
+    /* Container & Cards */
+    .container { max-width: 680px; margin: 14px auto; padding: 0 12px; }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+
+    /* Form Controls */
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #1e293b; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .btn-submit {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-whatsapp {
+      width: 100%;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    /* Notice & Ticket Cards */
+    .notice-item {
+      border-left: 4px solid var(--accent);
+      background: #fffbeb;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .notice-item h3 { margin: 0 0 4px; font-size: 15px; color: #92400e; }
+    .notice-item p { margin: 0 0 6px; font-size: 13.5px; line-height: 1.45; }
+    .notice-date { font-size: 11px; color: #78350f; font-weight: 600; }
+
+    .ticket-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+    .badge-resolved { background: #dcfce7; color: #166534; }
+
+    /* Bottom Navigation Bar (App Style) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid #cbd5e1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 0 8px;
+      z-index: 60;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-icon { font-size: 20px; }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .receipt-card {
+      background: #ecfdf5;
+      border: 1.5px dashed #16a34a;
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 12px;
+      display: none;
+    }
+    .dev-footer { text-align: center; font-size: 11.5px; color: #64748b; margin-top: 18px; }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div class="app-title">
+        <h1>🏛️ ग्राम पंचायत — 4 ARW A</h1>
+        <p>सरपंच: श्रीमती संतोष राजाराम लुता | प.स. हनुमानगढ़</p>
+      </div>
+    </div>
+    <div class="action-pills">
+      <button id="installAppBtn" class="pill-btn btn-install">📲 ऐप इंस्टॉल करें</button>
+      <button id="notifBtn" class="pill-btn btn-notif" onclick="requestNotifPermission()">🔔 नोटिफिकेशन चालू करें</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- TAB 1: नई शिकायत / सुझाव -->
+    <section id="tab-complaint" class="tab-section active">
+      <div class="card">
+        <h2>📝 नई शिकायत या विकास सुझाव दर्ज करें</h2>
+        <form id="complaintForm" onsubmit="submitComplaint(event)">
+          <label>नागरिक का पूरा नाम *</label>
+          <input type="text" id="cName" placeholder="जैसे: रामकुमार सिंह" required />
+
+          <label>चक / ग्राम / वार्ड का नाम *</label>
+          <select id="cVillage" required>
+            <option value="">-- अपना चक/गांव चुनें --</option>
+            <option value="4 ARW A (दूधवाली ढाणी)">4 ARW A (दूधवाली ढाणी)</option>
+            <option value="4 ARW">4 ARW</option>
+            <option value="1 R">1 R</option>
+            <option value="2 R">2 R</option>
+            <option value="1 ARW">1 ARW</option>
+            <option value="2 ARW">2 ARW</option>
+            <option value="3 ARW">3 ARW</option>
+            <option value="30 NDR">30 NDR</option>
+            <option value="32 NDR">32 NDR</option>
+            <option value="35 NDR">35 NDR</option>
+          </select>
+
+          <label>मोबाइल नंबर *</label>
+          <input type="tel" id="cMobile" pattern="[0-9]{10}" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" required />
+
+          <label>समस्या / सुझाव का विषय *</label>
+          <select id="cCategory" required>
+            <option value="पेयजल एवं नाली व्यवस्था">पेयजल एवं नाली व्यवस्था</option>
+            <option value="सड़क एवं रास्ता मरम्मत">सड़क एवं रास्ता मरम्मत</option>
+            <option value="स्ट्रीट लाइट / बिजली">स्ट्रीट लाइट / बिजली</option>
+            <option value="पेंशन / राशन / आवास / जॉब कार्ड">पेंशन / राशन / आवास / जॉब कार्ड</option>
+            <option value="सफाई एवं सार्वजनिक स्थान">सफाई एवं सार्वजनिक स्थान</option>
+            <option value="ग्राम विकास सुझाव">ग्राम विकास सुझाव</option>
+          </select>
+
+          <label>पूरा विवरण लिखें *</label>
+          <textarea id="cDesc" rows="3" placeholder="अपनी समस्या या सुझाव विस्तार से लिखें..." required></textarea>
+
+          <label>समस्या की फोटो (वैकल्पिक)</label>
+          <input type="file" id="cPhoto" accept="image/*" />
+
+          <button type="submit" class="btn-submit">✅ शिकायत / सुझाव जमा करें</button>
+        </form>
+
+        <div id="receiptBox" class="receipt-card">
+          <h3 style="margin:0 0 6px; color:#15803d;">🎉 आवेदन सफलतापूर्वक दर्ज हुआ!</h3>
+          <p id="receiptText" style="margin:0; font-size:13.5px; line-height:1.5;"></p>
+          <button type="button" class="btn-whatsapp" onclick="shareTicketWhatsApp()">📲 सरपंच को WhatsApp पर भेजें</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: स्थिति जांचें (Track) -->
+    <section id="tab-track" class="tab-section">
+      <div class="card">
+        <h2>🔍 अपनी शिकायत की स्थिति (Status) देखें</h2>
+        <label>टिकट नंबर या मोबाइल नंबर दर्ज करें</label>
+        <input type="text" id="searchQuery" placeholder="जैसे: GP-4821 या 8005941512" oninput="renderTickets()" />
+        <div id="ticketsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: पंचायत सूचना बोर्ड -->
+    <section id="tab-notices" class="tab-section">
+      <div class="card">
+        <h2>📢 पंचायत सूचना एवं सरकारी अपडेट</h2>
+        <div id="noticesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: सरपंच / एडमिन पैनल -->
+    <section id="tab-admin" class="tab-section">
+      <div class="card" id="adminLoginCard">
+        <h2>🔐 सरपंच / कार्यालय लॉगिन</h2>
+        <label>एडमिन पिन (PIN) दर्ज करें</label>
+        <input type="password" id="adminPinInput" placeholder="4 अंकों का पिन दर्ज करें" maxlength="6" />
+        <button class="btn-submit" onclick="unlockAdmin()">लॉगिन करें</button>
+      </div>
+
+      <div id="adminPanel" style="display:none;">
+        <div class="card">
+          <h2>📣 नई सूचना जारी करें (मोबाइल अलर्ट सहित)</h2>
+          <label>सूचना का शीर्षक *</label>
+          <input type="text" id="nTitle" placeholder="जैसे: कल सुबह 10 बजे गेहूं वितरण होगा" />
+          <label>सूचना का विवरण *</label>
+          <textarea id="nBody" rows="3" placeholder="पूरी जानकारी लिखें..."></textarea>
+          <button class="btn-submit" onclick="publishNotice()">🚀 सूचना प्रकाशित करें व नोटिफिकेशन भेजें</button>
+        </div>
+
+        <div class="card">
+          <h2>📋 प्राप्त शिकायतों का निस्तारण</h2>
+          <div id="adminTicketsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="dev-footer">
+      डिजिटल पहल: <strong>ग्राम पंचायत — 4 ARW A (हनुमानगढ़)</strong><br/>
+      तकनीकी सहयोग: विक्रम सिंह शेखावत
+    </div>
+  </main>
+
+  <!-- Bottom App Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('complaint', this)">
+      <span class="nav-icon">📝</span>
+      <span>शिकायत/सुझाव</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('track', this)">
+      <span class="nav-icon">🔍</span>
+      <span>स्थिति देखें</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('notices', this)">
+      <span class="nav-icon">📢</span>
+      <span>सूचना बोर्ड</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('admin', this)">
+      <span class="nav-icon">🔐</span>
+      <span>कार्यालय</span>
+    </button>
+  </nav>
+
+  <script>
+    const ADMIN_PIN = '1234';
+    const SARPANCH_WHATSAPP = '918005941512'; // आवश्यकतानुसार सरपंच का नंबर बदल सकते हैं
+    let deferredPrompt = null;
+    let lastCreatedTicket = null;
+
+    // प्रारंभिक सूचनाएं (Default Notices)
+    const defaultNotices = [
+      {
+        id: 1,
+        title: '🎉 नवसृजित ग्राम पंचायत 4 ARW A का शुभारंभ',
+        body: 'सरपंच श्रीमती संतोष राजाराम लुता द्वारा विधिवत कार्यभार ग्रहण कर लिया गया है। अब सभी ग्रामवासी घर बैठे इस ऐप से अपनी समस्याएं दर्ज करा सकते हैं।',
+        date: '30.11.2026'
+      },
+      {
+        id: 2,
+        title: '🗓️ साप्ताहिक जनसुनवाई दिवस',
+        body: 'प्रत्येक मंगलवार एवं शुक्रवार को प्रातः 11:00 से दोपहर 2:00 बजे तक पंचायत भवन में नियमित जनसुनवाई आयोजित होगी।',
+        date: '30.11.2026'
+      }
+    ];
+
+    // Service Worker रजिस्टर करें
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+
+    // होमस्क्रीन इंस्टॉल प्रॉम्प्ट पकड़ें
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installAppBtn').style.display = 'inline-flex';
+    });
+
+    document.getElementById('installAppBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('installAppBtn').style.display = 'none';
+      }
+      deferredPrompt = null;
+    });
+
+    // नोटिफिकेशन अनुमति और स्टेटस अपडेट
+    function updateNotifUI() {
+      const btn = document.getElementById('notifBtn');
+      if ('Notification' in window && Notification.permission === 'granted') {
+        btn.textContent = '✅ नोटिफिकेशन चालू है';
+        btn.classList.add('enabled');
+      }
+    }
+    updateNotifUI();
+
+    async function requestNotifPermission() {
+      if (!('Notification' in window)) {
+        alert('आपके ब्राउज़र में नोटिफिकेशन समर्थित नहीं है।');
+        return;
+      }
+      const permission = await Notification.requestPermission();
+      updateNotifUI();
+      if (permission === 'granted') {
+        sendLocalNotification(
+          'ग्राम पंचायत 4 ARW A',
+          'बधाई हो! अब आपको पंचायत की हर नई सूचना और अपडेट का नोटिफिकेशन सीधे होमस्क्रीन पर मिलेगा।'
+        );
+      }
+    }
+
+    function sendLocalNotification(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.ready.then((reg) => {
+            reg.showNotification(title, {
+              body: body,
+              vibrate: [200, 100, 200]
+            });
+          });
+        } else {
+          new Notification(title, { body: body });
+        }
+      }
+    }
+
+    // टैब नेविगेशन
+    function switchTab(tabName, el) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      el.classList.add('active');
+
+      if (tabName === 'track') renderTickets();
+      if (tabName === 'notices') renderNotices();
+      if (tabName === 'admin') renderAdminTickets();
+    }
+
+    // डेटा स्टोरेज हेल्पर्स
+    function getTickets() {
+      return JSON.parse(localStorage.getItem('gp_4arwa_tickets') || '[]');
+    }
+    function saveTickets(list) {
+      localStorage.setItem('gp_4arwa_tickets', JSON.stringify(list));
+    }
+    function getNotices() {
+      const saved = localStorage.getItem('gp_4arwa_notices');
+      if (!saved) {
+        localStorage.setItem('gp_4arwa_notices', JSON.stringify(defaultNotices));
+        return defaultNotices;
+      }
+      return JSON.parse(saved);
+    }
+    function saveNotices(list) {
+      localStorage.setItem('gp_4arwa_notices', JSON.stringify(list));
+    }
+
+    // शिकायत सबमिट करें
+    function submitComplaint(e) {
+      e.preventDefault();
+      const ticketId = 'GP-' + Math.floor(1000 + Math.random() * 9000);
+      const photoInput = document.getElementById('cPhoto');
+      const hasPhoto = photoInput.files && photoInput.files.length > 0;
+
+      const ticket = {
+        id: ticketId,
+        name: document.getElementById('cName').value.trim(),
+        village: document.getElementById('cVillage').value,
+        mobile: document.getElementById('cMobile').value.trim(),
+        category: document.getElementById('cCategory').value,
+        desc: document.getElementById('cDesc').value.trim(),
+        hasPhoto: hasPhoto,
+        status: 'लंबित (प्रक्रियाधीन)',
+        remark: 'आवेदन प्राप्त हुआ है, शीघ्र कार्रवाई की जाएगी।',
+        date: new Date().toLocaleDateString('hi-IN')
+      };
+
+      const list = getTickets();
+      list.unshift(ticket);
+      saveTickets(list);
+      lastCreatedTicket = ticket;
+
+      document.getElementById('receiptText').innerHTML = `
+        <strong>टिकट नंबर:</strong> ${ticket.id}<br/>
+        <strong>आवेदक:</strong> ${ticket.name} (${ticket.village})<br/>
+        <strong>विषय:</strong> ${ticket.category}<br/>
+        <strong>दिनांक:</strong> ${ticket.date}
+      `;
+      document.getElementById('receiptBox').style.display = 'block';
+      document.getElementById('complaintForm').reset();
+
+      sendLocalNotification(
+        `आवेदन दर्ज — ${ticket.id}`,
+        `${ticket.name} जी, आपकी शिकायत (${ticket.category}) ग्राम पंचायत 4 ARW A पोर्टल पर दर्ज हो गई है।`
+      );
+    }
+
+    function shareTicketWhatsApp() {
+      if (!lastCreatedTicket) return;
+      const t = lastCreatedTicket;
+      const msg = `*ग्राम पंचायत — 4 ARW A (डिजिटल शिकायत)*%0A` +
+                  `टिकट नंबर: *${t.id}*%0A` +
+                  `नाम: ${t.name}%0A` +
+                  `चक/गांव: ${t.village}%0A` +
+                  `मोबाइल: ${t.mobile}%0A` +
+                  `विषय: ${t.category}%0A` +
+                  `विवरण: ${t.desc}`;
+      window.open(`https://wa.me/${SARPANCH_WHATSAPP}?text=${msg}`, '_blank');
+    }
+
+    // टिकट खोजें
+    function renderTickets() {
+      const q = (document.getElementById('searchQuery').value || '').trim().toLowerCase();
+      const list = getTickets().filter(t =>
+        !q || t.id.toLowerCase().includes(q) || t.mobile.includes(q) || t.name.toLowerCase().includes(q)
+      );
+      const container = document.getElementById('ticketsList');
+      if (!list.length) {
+        container.innerHTML = '<p style="color:#64748b; font-size:13px;">कोई रिकॉर्ड नहीं मिला।</p>';
+        return;
+      }
+      container.innerHTML = list.map(t => `
+        <div class="ticket-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong>${t.id} — ${t.category}</strong>
+            <span class="badge ${t.status.includes('निस्तारित') ? 'badge-resolved' : 'badge-pending'}">${t.status}</span>
+          </div>
+          <div style="font-size:13px; color:#334155;">
+            <strong>आवेदक:</strong> ${t.name} (${t.village}) | <strong>दिनांक:</strong> ${t.date}<br/>
+            <strong>विवरण:</strong> ${t.desc}<br/>
+            <strong>कार्यालय टिप्पणी:</strong> ${t.remark}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // सूचना बोर्ड दिखाएं
+    function renderNotices() {
+      const list = getNotices();
+      document.getElementById('noticesList').innerHTML = list.map(n => `
+        <div class="notice-item">
+          <h3>${n.title}</h3>
+          <p>${n.body}</p>
+          <span class="notice-date">📅 जारी दिनांक: ${n.date}</span>
+        </div>
+      `).join('');
+    }
+
+    // एडमिन पैनल लॉगिन व कार्य
+    function unlockAdmin() {
+      const pin = document.getElementById('adminPinInput').value;
+      if (pin === ADMIN_PIN) {
+        document.getElementById('adminLoginCard').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        renderAdminTickets();
+      } else {
+        alert('गलत पिन! कृपया सही पिन दर्ज करें।');
+      }
+    }
+
+    function publishNotice() {
+      const title = document.getElementById('nTitle').value.trim();
+      const body = document.getElementById('nBody').value.trim();
+      if (!title || !body) {
+        alert('कृपया सूचना का शीर्षक और विवरण दोनों भरें।');
+        return;
+      }
+      const list = getNotices();
+      list.unshift({
+        id: Date.now(),
+        title: title,
+        body: body,
+        date: new Date().toLocaleDateString('hi-IN')
+      });
+      saveNotices(list);
+      document.getElementById('nTitle').value = '';
+      document.getElementById('nBody').value = '';
+      alert('सूचना प्रकाशित हो गई है!');
+      sendLocalNotification(`📢 ग्राम पंचायत 4 ARW A: ${title}`, body);
+    }
+
+    function renderAdminTickets() {
+      const list = getTickets();
+      const box = document.getElementById('adminTicketsList');
+      if (!list.length) {
+        box.innerHTML = '<p style="color:#64748b; font-size:13px;">अभी कोई शिकायत दर्ज नहीं है।</p>';
+        return;
+      }
+      box.innerHTML = list.map((t, idx) => `
+        <div class="ticket-box">
+          <strong>${t.id}</strong> — ${t.name} (${t.village}) | 📞 ${t.mobile}<br/>
+          <small>${t.category}: ${t.desc}</small>
+          <div style="margin-top:8px; display:flex; gap:8px;">
+            <button class="pill-btn" style="background:#16a34a; color:#fff;" onclick="markResolved(${idx})">✅ निस्तारित करें</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function markResolved(idx) {
+      const list = getTickets();
+      list[idx].status = 'निस्तारित (Resolved)';
+      list[idx].remark = 'ग्राम पंचायत द्वारा समस्या का समाधान कर दिया गया है।';
+      saveTickets(list);
+      renderAdminTickets();
+      sendLocalNotification(
+        `✅ समस्या निस्तारित — ${list[idx].id}`,
+        `${list[idx].name} जी, आपकी शिकायत (${list[idx].category}) का समाधान कर दिया गया है।`
+      );
+    }
+
+    // शुरुआती डेटा लोड करें
+    renderNotices();
+  </script>
+</body>
+</html>
